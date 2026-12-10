@@ -1,14 +1,13 @@
 # Zêlo Número da Sorte
 
-As participantes escolhem um número de 01 a 100 e informam o nome e um código entregue pela Verônica. Após salvar a solicitação, o site oferece um link para abrir a conversa do WhatsApp com a mensagem pronta e o protocolo. A participante confirma o envio no próprio WhatsApp.
+As participantes escolhem um número de 01 a 100, informam o nome e descrevem o que compraram. O envio coloca o pedido diretamente no painel da Verônica. A mensagem opcional no WhatsApp inclui o protocolo.
 
 ## Operação pela Verônica
 
 1. Acesse `/admin` e entre com o e-mail e senha cadastrados no Supabase Auth.
-2. Crie uma campanha. Gere até 25 códigos de uma vez e copie-os antes de sair do painel. Envie um código individual a cada pessoa autorizada. Cada código vale por 7 dias.
-3. Consulte as solicitações pendentes. Use o nome, número ou protocolo da mensagem para localizar o pedido. Aprove para confirmar ou rejeite para devolver o número à lista. Uma solicitação pendente expira após 24 horas.
-4. Use **Liberar número** para desfazer uma escolha aprovada. Rejeição, liberação e expiração devolvem o número à lista. Para solicitar de novo, a participante precisa de outro código.
-5. **Reiniciar campanha atual** arquiva a rodada e abre outra com o mesmo título e todos os números disponíveis. **Criar campanha** abre uma nova rodada com outro título. Os códigos antigos perdem a validade. Consulte os nomes anteriores escolhendo a campanha no histórico.
+2. Confira o nome e a compra informada. Use **Aprovar** para confirmar o número ou **Rejeitar** para devolvê-lo à lista. Uma solicitação pendente expira após 24 horas.
+3. Use **Liberar número** para desfazer uma escolha aprovada.
+4. Para abrir outro sorteio, use **Apagar campanha** e confirme a exclusão. Isso apaga as solicitações e os números da campanha. **Criar campanha** fica disponível em seguida.
 
 ## Configuração
 
@@ -32,4 +31,4 @@ Configure a URL do site e libere a URL completa de `/admin` em **Authentication 
 
 Publique a pasta `dist` em uma hospedagem estática. Em Cloudflare Pages, use `npm run build`, pasta `dist` e as três variáveis do exemplo no ambiente de produção. A configuração Vercel incluída mapeia o acesso direto a `/admin`.
 
-Os RPCs públicos retornam status da grade e protocolo. Nomes e hashes dos códigos ficam em esquema privado com RLS. Os testes executam a migração em PostgreSQL via PGlite e verificam o fluxo administrativo, as autorizações, o reaproveitamento de números e a privacidade.
+Os RPCs públicos retornam status da grade e protocolo. Nomes e descrições de compras ficam em esquema privado com RLS. O banco permite uma campanha e até 100 solicitações armazenadas por vez. A expiração devolve o número à grade e os registros expirados são removidos no próximo envio ou ao apagar a campanha.

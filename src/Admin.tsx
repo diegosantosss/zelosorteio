@@ -5,13 +5,9 @@ import { db, errorMessage, formatNumber, rpc } from './api';
 
 const invite = new URLSearchParams(location.hash.slice(1)).get('type') === 'invite';
 
-type Campaign = { id: string; title: string; active: boolean; created_at: string };
-type State = 'pending' | 'approved' | 'rejected' | 'released' | 'expired';
-type Request = { id: string; name: string; number: number; state: State; created_at: string };
-type Overview = { campaigns: Campaign[]; activeId: string | null; requests: Request[] };
-const status: Record<State, string> = {
-  pending: 'Pendente', approved: 'Confirmado', rejected: 'Rejeitado', released: 'Liberado', expired: 'Expirado',
-};
+type Campaign = { id: string; title: string };
+type Request = { id: string; name: string; purchase: string | null; number: number; state: 'pending' | 'approved' };
+type Overview = { campaign: Campaign | null; requests: Request[] };
 
 export function Admin() {
   const [session, setSession] = useState<Session | null>();
@@ -82,8 +78,7 @@ export function Admin() {
 
 function Dashboard({ email }: { email?: string }) {
   const [overview, setOverview] = useState<Overview>();
-  const [campaign, setCampaign] = useState('');
-  const [codes, setCodes] = useState<string[]>([]);
+  const [confirmDelete, setConfirmDelete] = useState<string>();
   const [query, setQuery] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -93,7 +88,7 @@ function Dashboard({ email }: { email?: string }) {
     let alive = true;
     const refresh = async () => {
       try {
-        const data = await rpc<Overview>('zelo_admin', { p_action: 'view', p_campaign: campaign || null });
+        const data = await rpc<Overview>('zelo_manage_campaign', { p_action: 'view' });
         if (alive) setOverview(data);
       } catch (failure) {
         if (alive) setError(errorMessage(failure));
@@ -102,7 +97,7 @@ function Dashboard({ email }: { email?: string }) {
     void refresh();
     const timer = window.setInterval(() => { if (!document.hidden) void refresh(); }, 15000);
     return () => { alive = false; window.clearInterval(timer); };
-  }, [campaign]);
+  }, []);
 
   async function action(name: string, values: Record<string, unknown> = {}) {
     if (!overview || busy) return;
@@ -110,16 +105,11 @@ function Dashboard({ email }: { email?: string }) {
     setError('');
     setNotice('');
     try {
-      const result = await rpc<unknown>('zelo_admin', { p_action: name, p_campaign: overview.activeId, ...values });
-      if (name === 'codes') setCodes(result as string[]);
-      if (name === 'create' || name === 'reset') {
-        setCodes([]);
-        setCampaign('');
-      }
-      setOverview(await rpc<Overview>('zelo_admin', {
-        p_action: 'view', p_campaign: name === 'create' || name === 'reset' ? null : campaign || null,
-      }));
-      setNotice(name === 'codes' ? 'Códigos gerados.' : 'Alteração salva.');
+      await rpc('zelo_manage_campaign', { p_action: name, p_campaign: overview.campaign?.id ?? null, ...values });
+      setConfirmDelete(undefined);
+      setOverview(await rpc<Overview>('zelo_manage_campaign', { p_action: 'view' }));
+      setNotice(name === 'delete' ? 'Campanha apagada. Você já pode criar outra.'
+        : name === 'create' ? 'Campanha criada.' : 'Alteração salva.');
     } catch (failure) {
       setError(errorMessage(failure));
     } finally {
@@ -127,21 +117,12 @@ function Dashboard({ email }: { email?: string }) {
     }
   }
 
-  function generate(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    void action('codes', { p_count: Number(form.get('count')) });
-  }
-
   function create(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    if (!overview?.activeId || window.confirm('Encerrar a campanha atual e abrir uma nova?')) {
-      void action('create', { p_title: String(form.get('title')) });
-    }
+    void action('create', { p_title: String(form.get('title')) });
   }
 
-  const current = !!overview?.activeId && (!campaign || campaign === overview.activeId);
   const pending = overview?.requests.filter(request => request.state === 'pending').length ?? 0;
   const matches = overview?.requests.filter(request =>
     request.name.toLocaleLowerCase('pt-BR').includes(query.trim().toLocaleLowerCase('pt-BR')) ||
@@ -155,56 +136,42 @@ function Dashboard({ email }: { email?: string }) {
     {notice && <p role="status">{notice}</p>}
     {!overview && !error && <p role="status">Carregando painel…</p>}
     {overview && <div className="admin">
-      <section className="card"><h2>Campanhas</h2>
-        <form className="inline" onSubmit={create}>
+      <section className="card"><h2>Campanha</h2>
+        {overview.campaign ? <div className="campaign-controls">
+          <p className="campaign">{overview.campaign.title}</p>
+          <button className="secondary" disabled={busy} onClick={() => setConfirmDelete(overview.campaign?.id)}>Apagar campanha</button>
+          {confirmDelete === overview.campaign.id && <div className="delete-confirm">
+            <p>Todos os nomes, compras e números desta campanha serão apagados definitivamente.</p>
+            <div className="actions">
+              <button disabled={busy} onClick={() => void action('delete', { p_campaign: confirmDelete })}>Confirmar exclusão</button>
+              <button className="secondary" disabled={busy} onClick={() => setConfirmDelete(undefined)}>Cancelar</button>
+            </div>
+          </div>}
+        </div> : <form className="inline" onSubmit={create}>
           <label>Nome da nova campanha<input name="title" placeholder="Ex. Sorteio de dezembro" required maxLength={80} /></label>
           <button disabled={busy}>Criar campanha</button>
-        </form>
-        {overview.activeId && <button className="secondary" disabled={busy}
-          onClick={() => { if (window.confirm('Reiniciar a campanha com todos os números livres? O histórico ficará arquivado.')) void action('reset'); }}>
-          Reiniciar campanha atual
-        </button>}
+        </form>}
       </section>
-      {overview.activeId && <section className="card"><h2>Códigos de autorização</h2>
-        <p>Envie um código por participação. Cada código vale por sete dias e aceita uma única solicitação.</p>
-        <form className="inline" onSubmit={generate}>
-          <label>Quantidade<input type="number" name="count" min={1} max={25} required defaultValue={1} /></label>
-          <button disabled={busy}>Gerar códigos</button>
-        </form>
-        {codes.length > 0 && <div className="codes"><p>Copie os códigos antes de sair do painel.</p>
-          {codes.map(code => <code key={code}>{code}</code>)}
-          <button className="secondary" onClick={async () => {
-            try { await navigator.clipboard.writeText(codes.join('\n')); setNotice('Códigos copiados.'); }
-            catch { setError('Selecione e copie os códigos manualmente.'); }
-          }}>Copiar códigos</button>
-        </div>}
-      </section>}
-      <section className="card"><h2>Solicitações</h2>
+      {overview.campaign && <section className="card"><h2>Solicitações</h2>
         <div className="inline">
-          <label>Campanha<select value={campaign} disabled={busy} onChange={event => {
-            setOverview({ ...overview, requests: [] });
-            setCampaign(event.target.value);
-          }}>
-            <option value="">Campanha atual</option>
-            {overview.campaigns.map(item => <option key={item.id} value={item.id}>{item.title} · {new Date(item.created_at).toLocaleString('pt-BR')}</option>)}
-          </select></label>
           <label>Buscar<input value={query} onChange={event => setQuery(event.target.value)} placeholder="Nome, número ou protocolo" /></label>
         </div>
-        {current && <p className="campaign">{pending} {pending === 1 ? 'solicitação pendente' : 'solicitações pendentes'}</p>}
+        <p className="campaign">{pending} {pending === 1 ? 'solicitação pendente' : 'solicitações pendentes'}</p>
         {matches.length === 0 && <p>Nenhuma solicitação encontrada.</p>}
         <ul className="requests">{matches.map(request => <li key={request.id}>
           <div><strong>{formatNumber(request.number)} · {request.name}</strong>
-            <span>{status[request.state]} · {new Date(request.created_at).toLocaleString('pt-BR')}</span>
+            {request.purchase && <span>Compra informada: {request.purchase}</span>}
+            <span>{request.state === 'pending' ? 'Pendente' : 'Confirmado'}</span>
             <small>{request.id}</small>
           </div>
-          {current && request.state === 'pending' && <div className="actions">
+          {request.state === 'pending' && <div className="actions">
             <button disabled={busy} onClick={() => void action('approve', { p_request: request.id })}>Aprovar</button>
             <button className="secondary" disabled={busy} onClick={() => void action('reject', { p_request: request.id })}>Rejeitar</button>
           </div>}
-          {current && request.state === 'approved' && <button className="secondary" disabled={busy}
+          {request.state === 'approved' && <button className="secondary" disabled={busy}
             onClick={() => { if (window.confirm('Liberar o número para outra pessoa?')) void action('release', { p_request: request.id }); }}>Liberar número</button>}
         </li>)}</ul>
-      </section>
+      </section>}
     </div>}
   </>;
 }

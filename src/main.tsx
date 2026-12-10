@@ -6,7 +6,7 @@ import { errorMessage, formatNumber, image, rpc, website, whatsapp } from './api
 import './style.css';
 
 type Board = { id: string; title: string; numbers: Record<string, 'pending' | 'approved'> };
-type Receipt = { reference: string; state: 'pending' | 'approved'; name: string; number: number };
+type Receipt = { reference: string; name: string; number: number };
 
 function PublicPage() {
   const [board, setBoard] = useState<Board | null>();
@@ -57,8 +57,8 @@ function PublicPage() {
     setBusy(true);
     setError('');
     try {
-      const result = await rpc<Pick<Receipt, 'reference' | 'state'>>('zelo_request', {
-        p_campaign: board.id, p_number: selected, p_name: name, p_code: String(form.get('code')),
+      const result = await rpc<Pick<Receipt, 'reference'>>('zelo_submit_purchase', {
+        p_campaign: board.id, p_number: selected, p_name: name, p_purchase: String(form.get('purchase')),
       });
       setReceipt({ ...result, name, number: selected });
       select(undefined);
@@ -76,7 +76,7 @@ function PublicPage() {
       <div>
         <p className="eyebrow">ZÊLO DESAPEGO</p>
         <h1>Escolha seu <em>número.</em></h1>
-        <p>Recebeu um código da Verônica? Escolha um número livre e solicite sua participação.</p>
+        <p>Escolha um número livre, informe seu nome e conte o que você comprou no bazar.</p>
         {board && <p className="campaign">{board.title}</p>}
       </div>
       <img className="mascot" src={image('boneca.png')} alt="" />
@@ -85,10 +85,9 @@ function PublicPage() {
     {board === undefined && !loadError && <p role="status">Carregando números…</p>}
     {board === null && !loadError && <div className="card"><h2>Volte em breve</h2><p>Ainda não há uma campanha aberta.</p></div>}
     {receipt && <div className="card receipt" role="status">
-      <h2 tabIndex={-1} ref={receiptRef}>{receipt.state === 'approved' ? 'Número confirmado' : 'Solicitação recebida'} · {formatNumber(receipt.number)}</h2>
-      <p>{receipt.state === 'pending' && 'A Verônica tem até 24 horas para confirmar a escolha. '}{`Protocolo ${receipt.reference}`}</p>
-      {contact ? <a className="button" href={contact} target="_blank" rel="noopener noreferrer">Continuar no WhatsApp ↗</a>
-        : <p>O contato do WhatsApp ainda está indisponível.</p>}
+      <h2 tabIndex={-1} ref={receiptRef}>Solicitação enviada · {formatNumber(receipt.number)}</h2>
+      <p>A Verônica já recebeu sua solicitação no painel. Aguarde a confirmação em até 24 horas.</p>
+      {contact && <a href={contact} target="_blank" rel="noopener noreferrer">Falar com a Verônica no WhatsApp ↗</a>}
     </div>}
     {board && <section className="card board">
       <div className="board-head">
@@ -111,8 +110,8 @@ function PublicPage() {
       {selected && <form className="choice" ref={formRef} onSubmit={submit}>
         <h2>Solicitar o número {formatNumber(selected)}</h2>
         <label>Seu nome<input ref={nameRef} name="name" autoComplete="name" required minLength={2} maxLength={100} /></label>
-        <label>Código da Verônica<input name="code" autoCapitalize="characters" autoComplete="off" spellCheck={false} required maxLength={32} /></label>
-        <p className="hint">Seu nome fica visível no painel da Verônica.</p>
+        <label>O que você comprou?<textarea name="purchase" placeholder="Ex. Uma blusa e uma bolsa" required minLength={2} maxLength={240} rows={2} /></label>
+        <p className="hint">Seu nome e a descrição da compra aparecem no painel da Verônica.</p>
         {error && <p className="error" role="alert">{error}</p>}
         <button disabled={busy || !!loadError}>{busy ? 'Enviando…' : 'Enviar solicitação'}</button>
       </form>}
