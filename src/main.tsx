@@ -90,11 +90,6 @@ function PublicPage() {
     {loadError && <div className="card" role="alert"><p>{loadError}</p><button onClick={load}>Tentar novamente</button></div>}
     {board === undefined && !loadError && <p role="status">Carregando números…</p>}
     {board === null && !loadError && <div className="card"><h2>Volte em breve</h2><p>Ainda não há uma campanha aberta.</p></div>}
-    {receipt && <div className="card receipt" role="status">
-      <h2 tabIndex={-1} ref={receiptRef}>Solicitação enviada · {formatNumber(receipt.number)}</h2>
-      <p>A Verônica já recebeu sua solicitação no painel. Aguarde a confirmação em até 24 horas.</p>
-      {contact && <a href={contact} target="_blank" rel="noopener noreferrer">Falar com a Verônica no WhatsApp ↗</a>}
-    </div>}
     {board && <section className="card board">
       <div className="board-head">
         <div><h2>Números da sorte</h2><p>{100 - Object.keys(board.numbers).length} disponíveis</p></div>
@@ -136,6 +131,16 @@ function PublicPage() {
         <button disabled={busy || !!loadError}>{busy ? 'Enviando…' : 'Enviar solicitação'}</button>
       </form>}
     </section>}
+    {receipt && <div className="card receipt" role="status">
+      <h2 tabIndex={-1} ref={receiptRef}>Solicitação enviada · {formatNumber(receipt.number)}</h2>
+      <p>A Verônica já recebeu sua solicitação no painel. Aguarde a confirmação em até 24 horas.</p>
+      {contact && <a className="button whatsapp" href={contact} target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d="M12.05 2a9.91 9.91 0 0 0-8.59 14.86L2 22l5.28-1.38A9.96 9.96 0 1 0 12.05 2Zm0 18.15a8.19 8.19 0 0 1-4.17-1.14l-.3-.18-3.13.82.83-3.05-.2-.31a8.28 8.28 0 1 1 6.97 3.86Zm4.55-6.19c-.25-.13-1.47-.73-1.7-.81-.22-.08-.39-.13-.55.13-.17.25-.64.8-.79.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.39-1.72-.14-.25 0-.38.11-.51.12-.11.25-.29.37-.43.13-.15.17-.25.25-.42.09-.16.04-.31-.02-.43-.06-.13-.56-1.36-.77-1.86-.2-.49-.41-.43-.56-.44h-.48c-.17 0-.44.06-.67.31-.22.25-.87.86-.87 2.08 0 1.23.89 2.41 1.02 2.57.12.17 1.76 2.69 4.26 3.77.59.26 1.06.41 1.42.53.6.19 1.14.16 1.58.1.48-.08 1.47-.61 1.68-1.19.2-.58.2-1.08.14-1.18-.06-.11-.23-.17-.48-.3Z" />
+        </svg>
+        Falar com a Verônica no WhatsApp
+      </a>}
+    </div>}
   </>;
 }
 

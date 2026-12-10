@@ -67,7 +67,7 @@ p { margin: .6rem 0; }
 .legend span { display: inline-flex; gap: .3rem; align-items: center; }
 .legend span::before { content: ''; width: .7rem; height: .7rem; border-radius: 50%; border: 1px solid var(--line); background: white; }
 .legend span:nth-child(2)::before, .numbers .pending { background: #f1dba8; color: #624614; }
-.legend span:nth-child(3)::before, .numbers .approved { background: #d5ead7; color: #245233; }
+.legend span:nth-child(3)::before, .numbers .approved { background: #e6cad2; color: #622c3b; }
 .pending-notice { padding: .65rem .85rem; border-radius: .6rem; background: #f1dba8; color: #624614; }
 .numbers { display: grid; gap: .35rem; grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .numbers button {
@@ -80,7 +80,9 @@ p { margin: .6rem 0; }
 .numbers button:disabled { opacity: 1; }
 .numbers .available:not(:disabled):hover { background: #f5e0e6; }
 .numbers button[aria-pressed="true"] { background: var(--rose); color: white; }
-.receipt { margin-bottom: 1rem; overflow-wrap: anywhere; }
+.receipt { margin-top: 1rem; overflow-wrap: anywhere; }
+.whatsapp { display: inline-flex; align-items: center; gap: .5rem; margin-top: .35rem; }
+.whatsapp svg { width: 1.25rem; height: 1.25rem; flex: none; }
 .choice { margin-top: 1.25rem; border-top: 1px solid var(--line); padding-top: 1.25rem; }
 .choice, form, label { display: grid; gap: .65rem; }
 .choice { max-width: 29rem; }
