@@ -14,7 +14,7 @@ test('public purchase reaches the admin, and deleting a campaign clears its data
       create function auth.uid() returns uuid language sql stable as
         'select nullif(current_setting(''request.jwt.claim.sub'', true), '''')::uuid';
     `);
-    for (const file of ['20261210184221_numero_da_sorte', '20261210190422_solicitacao_sem_codigo']) {
+    for (const file of ['20261210184221_numero_da_sorte', '20261210190422_solicitacao_sem_codigo', '20261210192000_desfazer_aprovacao']) {
       await db.exec(await readFile(new URL(`../supabase/migrations/${file}.sql`, import.meta.url), 'utf8'));
     }
     const id = '44444444-4444-4444-8444-444444444444';
@@ -38,7 +38,7 @@ test('public purchase reaches the admin, and deleting a campaign clears its data
     await assert.rejects(manage('view'), /permission denied/);
     await assert.rejects(send(campaign, 'Ana Teste', ' '), /Confira/);
     const { reference } = await send(campaign, 'Ana Teste', '   Uma blusa   e uma bolsa  ');
-    await assert.rejects(send(campaign, 'Bia Teste', 'Sapato'), /indisponível/);
+    await assert.rejects(send(campaign, 'Bia Teste', 'Sapato'), /aguardando aprovação/);
     assert.deepEqual(await board(), { id: campaign, title: 'Primeiro sorteio', numbers: { 42: 'pending' } });
 
     await db.exec('set role authenticated');
@@ -49,6 +49,11 @@ test('public purchase reaches the admin, and deleting a campaign clears its data
     const next = await send(campaign, 'Bia Teste', 'Sapato');
     await manage('approve', campaign, next.reference);
     assert.deepEqual((await board()).numbers, { 42: 'approved' });
+    await assert.rejects(send(campaign, 'Cris Teste', 'Casaco'), /já foi confirmado/);
+    await manage('undo_approval', campaign, next.reference);
+    assert.deepEqual((await board()).numbers, { 42: 'pending' });
+    assert.equal((await manage('view')).requests[0].name, 'Bia Teste');
+    await manage('approve', campaign, next.reference);
     await manage('delete', campaign);
     assert.equal(await board(), null);
     await db.exec('reset role');

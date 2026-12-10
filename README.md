@@ -6,7 +6,7 @@ As participantes escolhem um número de 01 a 100, informam o nome e descrevem o 
 
 1. Acesse `/admin` e entre com o e-mail e senha cadastrados no Supabase Auth.
 2. Confira o nome e a compra informada. Use **Aprovar** para confirmar o número ou **Rejeitar** para devolvê-lo à lista. Uma solicitação pendente expira após 24 horas.
-3. Use **Liberar número** para desfazer uma escolha aprovada.
+3. Use **Desfazer aprovação** para devolver o pedido à fila de análise por 24 horas. Use **Liberar número** para remover o pedido e disponibilizar o número.
 4. Para abrir outro sorteio, use **Apagar campanha** e confirme a exclusão. Isso apaga as solicitações e os números da campanha. **Criar campanha** fica disponível em seguida.
 
 ## Configuração

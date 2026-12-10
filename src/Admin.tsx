@@ -168,8 +168,12 @@ function Dashboard({ email }: { email?: string }) {
             <button disabled={busy} onClick={() => void action('approve', { p_request: request.id })}>Aprovar</button>
             <button className="secondary" disabled={busy} onClick={() => void action('reject', { p_request: request.id })}>Rejeitar</button>
           </div>}
-          {request.state === 'approved' && <button className="secondary" disabled={busy}
-            onClick={() => { if (window.confirm('Liberar o número para outra pessoa?')) void action('release', { p_request: request.id }); }}>Liberar número</button>}
+          {request.state === 'approved' && <div className="actions">
+            <button className="secondary" disabled={busy}
+              onClick={() => void action('undo_approval', { p_request: request.id })}>Desfazer aprovação</button>
+            <button className="secondary" disabled={busy}
+              onClick={() => { if (window.confirm('Liberar o número para outra pessoa?')) void action('release', { p_request: request.id }); }}>Liberar número</button>
+          </div>}
         </li>)}</ul>
       </section>}
     </div>}

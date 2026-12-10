@@ -67,7 +67,8 @@ p { margin: .6rem 0; }
 .legend span { display: inline-flex; gap: .3rem; align-items: center; }
 .legend span::before { content: ''; width: .7rem; height: .7rem; border-radius: 50%; border: 1px solid var(--line); background: white; }
 .legend span:nth-child(2)::before, .numbers .pending { background: #f1dba8; color: #624614; }
-.legend span:nth-child(3)::before, .numbers .approved { background: #e6cad2; color: #622c3b; }
+.legend span:nth-child(3)::before, .numbers .approved { background: #d5ead7; color: #245233; }
+.pending-notice { padding: .65rem .85rem; border-radius: .6rem; background: #f1dba8; color: #624614; }
 .numbers { display: grid; gap: .35rem; grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .numbers button {
   padding: 0;

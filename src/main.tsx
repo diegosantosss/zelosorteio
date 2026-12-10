@@ -13,11 +13,13 @@ function PublicPage() {
   const [loadError, setLoadError] = useState('');
   const [error, setError] = useState('');
   const [selected, select] = useState<number>();
+  const [pendingNotice, setPendingNotice] = useState<number>();
   const [receipt, setReceipt] = useState<Receipt>();
   const [busy, setBusy] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const receiptRef = useRef<HTMLHeadingElement>(null);
+  const pendingRef = useRef<HTMLParagraphElement>(null);
 
   const load = useCallback(async () => {
     try {
@@ -48,6 +50,10 @@ function PublicPage() {
   useEffect(() => {
     if (receipt) receiptRef.current?.focus();
   }, [receipt]);
+
+  useEffect(() => {
+    if (pendingNotice) pendingRef.current?.focus();
+  }, [pendingNotice]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -101,12 +107,26 @@ function PublicPage() {
           const label = status === 'pending' ? 'pendente' : status === 'approved' ? 'confirmado' : 'livre';
           return <button key={number} type="button" className={status ?? 'available'}
             aria-label={`${formatNumber(number)}, ${label}`} aria-pressed={selected === number}
-            disabled={!!status || busy || !!loadError}
-            onClick={() => { select(number); setError(''); setReceipt(undefined); }}>
+            disabled={status === 'approved' || busy || !!loadError}
+            onClick={() => {
+              setError('');
+              setReceipt(undefined);
+              if (status === 'pending') {
+                select(undefined);
+                setPendingNotice(number);
+                pendingRef.current?.focus();
+              } else {
+                setPendingNotice(undefined);
+                select(number);
+              }
+            }}>
             {formatNumber(number)}
           </button>;
         })}
       </div>
+      {pendingNotice && board.numbers[pendingNotice] === 'pending' && <p className="pending-notice" role="status" tabIndex={-1} ref={pendingRef}>
+        O número {formatNumber(pendingNotice)} está aguardando aprovação da Zêlo Desapego. Escolha outro número livre.
+      </p>}
       {selected && <form className="choice" ref={formRef} onSubmit={submit}>
         <h2>Solicitar o número {formatNumber(selected)}</h2>
         <label>Seu nome<input ref={nameRef} name="name" autoComplete="name" required minLength={2} maxLength={100} /></label>
