@@ -11,7 +11,7 @@ export const website = import.meta.env.BASE_URL;
 export function whatsapp(name: string, number: number, reference: string) {
   const phone = import.meta.env.VITE_WHATSAPP_NUMBER;
   if (!phone || !/^\d{10,15}$/.test(phone)) return null;
-  const message = `Oi, Verônica! Aqui é ${name}. Solicitei o número ${formatNumber(number)} no Zêlo Número da Sorte. Meu protocolo é ${reference}.`;
+  const message = `Oi, equipe da Zêlo Desapego! Aqui é ${name}. Solicitei o número ${formatNumber(number)} no Zêlo Número da Sorte. Meu protocolo é ${reference}.`;
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 }
 

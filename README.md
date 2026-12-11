@@ -1,8 +1,8 @@
 # Zêlo Número da Sorte
 
-As participantes escolhem um número de 01 a 100, informam o nome e descrevem o que compraram. O envio coloca o pedido diretamente no painel da Verônica. A mensagem opcional no WhatsApp inclui o protocolo.
+As participantes escolhem um número de 01 a 100, informam o nome e descrevem o que compraram. O envio coloca o pedido diretamente no painel da Zêlo. A mensagem opcional no WhatsApp inclui o protocolo.
 
-## Operação pela Verônica
+## Painel da Zêlo
 
 1. Acesse `/admin` e entre com o e-mail e senha cadastrados no Supabase Auth.
 2. Confira o nome e a compra informada. Use **Aprovar** para confirmar o número ou **Rejeitar** para devolvê-lo à lista. Uma solicitação pendente expira após 24 horas.
@@ -20,7 +20,7 @@ npm run build
 npm run dev
 ```
 
-Em um projeto Supabase novo, aplique o SQL de `supabase/migrations`. Em **Authentication → Users**, crie a conta da Verônica com o e-mail acordado e uma senha definida por ela em canal privado. Desabilite novos cadastros públicos no projeto. Adicione o UUID da usuária à lista administrativa pelo SQL Editor, substituindo o valor de exemplo.
+Em um projeto Supabase novo, aplique o SQL de `supabase/migrations`. Em **Authentication → Users**, crie a conta administrativa da Zêlo com o e-mail acordado e uma senha definida pela responsável em canal privado. Desabilite novos cadastros públicos no projeto. Adicione o UUID da usuária à lista administrativa pelo SQL Editor, substituindo o valor de exemplo.
 
 ```sql
 insert into zelo.admins (user_id)

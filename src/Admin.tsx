@@ -58,12 +58,12 @@ export function Admin() {
     }
   }
 
-  if (!db) return <section className="card"><h1>Painel da Verônica</h1><p>O painel está em configuração.</p></section>;
+  if (!db) return <section className="card"><h1>Painel da Zêlo</h1><p>O painel está em configuração.</p></section>;
   if (session === undefined) return <p role="status">Verificando acesso…</p>;
   if (session && !recovery) return <Dashboard key={session.user.id} email={session.user.email} />;
 
   return <section className="card auth">
-    <h1>{recovery ? 'Defina sua senha' : 'Painel da Verônica'}</h1>
+    <h1>{recovery ? 'Defina sua senha' : 'Painel da Zêlo'}</h1>
     <form onSubmit={authentication}>
       {!recovery && <label>E-mail<input name="email" type="email" autoComplete="username" required /></label>}
       <label>{recovery ? 'Nova senha' : 'Senha'}<input name="password" type="password" required
@@ -129,7 +129,7 @@ function Dashboard({ email }: { email?: string }) {
     formatNumber(request.number).includes(query.trim()) || request.id.includes(query.trim())) ?? [];
 
   return <>
-    <div className="admin-heading"><div><h1>Painel da Verônica</h1><p>{email}</p></div>
+    <div className="admin-heading"><div><h1>Painel da Zêlo</h1><p>{email}</p></div>
       <button className="secondary" onClick={() => void db?.auth.signOut()}>Sair</button>
     </div>
     {error && <p className="error" role="alert">{error}</p>}
